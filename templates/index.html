@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NirogX - Health Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons (Optional, using CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> NirogX
+        </div>
+        <ul class="nav-links">
+            <li class="active"><a href="#">Home</a></li>
+            <li><a href="#">Health Data</a></li>
+            <li><a href="#">Trends</a></li>
+            <li><a href="#">Assistant</a></li>
+            <li><a href="#">Profile</a></li>
+        </ul>
+        <div class="user-profile">
+            <img src="https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff" alt="User">
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Grid -->
+    <div class="dashboard-container">
+
+        <!-- Left Column: Personalized Health Plan -->
+        <div class="column left-panel">
+            <div class="card health-plan">
+                <h2>Personalized Health Plan</h2>
+
+                <div class="section">
+                    <h3>Today's Goals <span class="view-all">View All</span></h3>
+                    <div class="list-item active">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="details">
+                            <span class="title">Today your Goal</span>
+                            <span class="subtitle">Keep hydrated</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="list-item">
+                        <i class="far fa-circle"></i>
+                        <div class="details">
+                            <span class="title">Goal Invocation</span>
+                            <span class="subtitle">30 mins walk</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Dietary Recommendations <span class="view-all">View All</span></h3>
+                    <div class="list-item">
+                        <i class="fas fa-apple-alt"></i>
+                        <div class="details">
+                            <span class="title">Dietary Food</span>
+                            <span class="subtitle">Resolve your recommendations</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                    <div class="list-item">
+                        <i class="fas fa-carrot"></i>
+                        <div class="details">
+                            <span class="title">Nutrient College</span>
+                            <span class="subtitle">Find your requirements</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Exercise Routine <span class="view-all">View All</span></h3>
+                    <div class="list-item">
+                        <i class="fas fa-running"></i>
+                        <div class="details">
+                            <span class="title">Exercise tip 1</span>
+                            <span class="subtitle">Enroll cast, with any time</span>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column: Stats & News -->
+        <div class="column middle-panel">
+
+            <div class="card health-score-card">
+                <div class="card-header">
+                    <h3>Dashboard</h3>
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+                <div class="score-display">
+                    <h4>Health Score</h4>
+                    <div class="circular-progress">
+                        <span class="progress-value">88%</span>
+                    </div>
+                    <button class="btn-learn">Learn more</button>
+                </div>
+                <div class="goal-tracker">
+                    <h4>Goal Tracker</h4>
+                    <div class="progress-bar">
+                        <div class="fill" style="width: 69%;"></div>
+                    </div>
+                    <div class="meta">
+                        <span>Health Score</span>
+                        <span>69%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card health-news">
+                <h3>Health News <span class="view-all">View All</span></h3>
+                <div class="news-item">
+                    <p class="news-title">Health News: Blosses remsburpout</p>
+                    <span class="news-date">3 days ago</span>
+                </div>
+                <div class="news-item">
+                    <p class="news-title">Health News: More proxibionts to reduce</p>
+                    <span class="news-date">3 days ago</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Actions, Trends, Chat -->
+        <div class="column right-panel">
+
+            <div class="card actions-card">
+                <h3>Analyze Your Health Data</h3>
+                <div class="action-buttons">
+                    <button class="action-btn"><i class="fas fa-upload"></i> Upload</button>
+                    <button class="action-btn"><i class="fas fa-stethoscope"></i> Symptoms</button>
+                    <button class="action-btn"><i class="fas fa-pen"></i> Manual Entry</button>
+                </div>
+            </div>
+
+            <div class="card trends-card">
+                <h3>Your Health Trends <i class="fas fa-chevron-right"></i></h3>
+                <div class="chart-placeholder">
+                    <!-- Simple CSS Bar Chart Visualization -->
+                    <div class="bar" style="height: 40%"></div>
+                    <div class="bar" style="height: 60%"></div>
+                    <div class="bar" style="height: 50%"></div>
+                    <div class="bar" style="height: 80%"></div>
+                    <div class="bar" style="height: 70%"></div>
+                    <div class="bar" style="height: 90%"></div>
+                    <div class="bar" style="height: 65%"></div>
+                </div>
+                <div class="chart-labels">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+            </div>
+
+            <div class="card chat-widget">
+                <div class="card-header">
+                    <h3><i class="fas fa-robot"></i> Health Assistant</h3>
+                </div>
+                <div id="chat-box" class="chat-area">
+                    <div class="message bot-message">
+                        Hi! I am NirogX. How can I help you today?
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="user-input" placeholder="Type a message...">
+                    <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
