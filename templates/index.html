@@ -20,10 +20,10 @@
         </div>
         <ul class="nav-links">
             <li class="active"><a href="#">Home</a></li>
-            <li><a href="#">Health Data</a></li>
-            <li><a href="#">Trends</a></li>
-            <li><a href="#">Assistant</a></li>
-            <li><a href="#">Profile</a></li>
+            <li><a href="/health-data">Health Data</a></li>
+            <li><a href="#">Insight</a></li>
+            <li><a href="/doc-assist">Doc Assist</a></li>
+            <li><a href="#" onclick="openAuthModal()">Login / Sign Up</a></li>
         </ul>
         <div class="user-profile">
             <img src="https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff" alt="User">
@@ -138,15 +138,14 @@
 
             <div class="card actions-card">
                 <h3>Analyze Your Health Data</h3>
-                <div class="action-buttons">
-                    <button class="action-btn"><i class="fas fa-upload"></i> Upload</button>
-                    <button class="action-btn"><i class="fas fa-stethoscope"></i> Symptoms</button>
-                    <button class="action-btn"><i class="fas fa-pen"></i> Manual Entry</button>
+                <div class="action-buttons" style="grid-template-columns: 1fr 1fr;">
+                    <button class="action-btn" onclick="openUploadModal()"><i class="fas fa-upload"></i> Upload Prescription</button>
+                    <button class="action-btn" onclick="openSymptomsModal()"><i class="fas fa-stethoscope"></i> Symptom Records</button>
                 </div>
             </div>
 
             <div class="card trends-card">
-                <h3>Your Health Trends <i class="fas fa-chevron-right"></i></h3>
+                <h3>Your Health Insight <i class="fas fa-chevron-right"></i></h3>
                 <div class="chart-placeholder">
                     <!-- Simple CSS Bar Chart Visualization -->
                     <div class="bar" style="height: 40%"></div>
@@ -162,21 +161,319 @@
                 </div>
             </div>
 
-            <div class="card chat-widget">
+            <div class="card chat-widget" style="cursor: pointer; transition: transform 0.2s;" onclick="window.location.href='/doc-assist'" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
                 <div class="card-header">
-                    <h3><i class="fas fa-robot"></i> Health Assistant</h3>
+                    <h3><i class="fas fa-robot"></i> Doc Assist</h3>
+                    <span style="font-size: 0.75rem; color: var(--mint-dark); font-weight: 500;">Click to open full chat</span>
                 </div>
-                <div id="chat-box" class="chat-area">
+                <div id="chat-box" class="chat-area" style="pointer-events: none; opacity: 0.8;">
                     <div class="message bot-message">
-                        Hi! I am NirogX. How can I help you today?
+                        Hi! I am the NirogX AI Doctor powered by Gemini. Click this card to open the chat interface!
                     </div>
                 </div>
-                <div class="input-area">
+                <div class="input-area" style="pointer-events: none; opacity: 0.8;">
                     <input type="text" id="user-input" placeholder="Type a message...">
                     <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="auth-modal">
+            <i class="fas fa-times close-modal" onclick="closeAuthModal()"></i>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="login-username" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="form-signup" class="auth-form" onsubmit="handleSignup(event)">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="signup-username" placeholder="Choose a Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signup-password" placeholder="Create Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <!-- Social Logins -->
+            <div class="social-login">
+                <div class="social-divider">Or continue with</div>
+                <button class="social-btn btn-google" onclick="socialLogin('Google')">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+                <button class="social-btn btn-apple" onclick="socialLogin('Apple')">
+                    <i class="fab fa-apple"></i> Continue with Apple
+                </button>
+                <button class="social-btn btn-facebook" onclick="socialLogin('Facebook')">
+                    <i class="fab fa-facebook-f"></i> Continue with Facebook
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Scripts -->
+    <script>
+        function openAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+
+        function switchAuthTab(tab) {
+            document.getElementById('tab-login').classList.remove('active');
+            document.getElementById('tab-signup').classList.remove('active');
+            document.getElementById('form-login').classList.remove('active');
+            document.getElementById('form-signup').classList.remove('active');
+
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('form-' + tab).classList.add('active');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value;
+            const pass = document.getElementById('login-password').value;
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: user, password: pass})
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    alert('Logged in successfully!');
+                    closeAuthModal();
+                    // In a real app, update UI to show user profile
+                } else {
+                    alert(data.error);
+                }
+            } catch(error) {
+                console.error(error);
+                alert("Error logging in");
+            }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const user = document.getElementById('signup-username').value;
+            const pass = document.getElementById('signup-password').value;
+            
+            try {
+                const res = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: user, password: pass})
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    alert('Account created successfully! Please login.');
+                    switchAuthTab('login');
+                } else {
+                    alert(data.error);
+                }
+            } catch(error) {
+                console.error(error);
+                alert("Error during signup");
+            }
+        }
+
+        function socialLogin(provider) {
+            alert(`The \${provider} login API integration is currently a placeholder. To enable this, configure the real OAuth endpoints in the backend!`);
+        }
+
+        // --- New AI Analysis Modals Logic ---
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+            document.querySelector('#uploadModal .auth-modal').style.transform = 'translateY(0)';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.querySelector('#uploadModal .auth-modal').style.transform = 'translateY(20px)';
+            document.getElementById('upload-result').style.display = 'none';
+        }
+
+        async function openSymptomsModal() {
+            document.getElementById('symptomsModal').classList.add('active');
+            document.querySelector('#symptomsModal .auth-modal').style.transform = 'translateY(0)';
+            switchSymptomTab('new');
+        }
+
+        function closeSymptomsModal() {
+            document.getElementById('symptomsModal').classList.remove('active');
+            document.querySelector('#symptomsModal .auth-modal').style.transform = 'translateY(20px)';
+            document.getElementById('symptoms-result').style.display = 'none';
+            document.getElementById('symptoms-text').value = '';
+        }
+        
+        function switchSymptomTab(tab) {
+            document.getElementById('tab-new-symptom').classList.remove('active');
+            document.getElementById('tab-history-symptom').classList.remove('active');
+            document.getElementById('section-new-symptom').style.display = 'none';
+            document.getElementById('section-history-symptom').style.display = 'none';
+
+            if(tab === 'new') {
+                document.getElementById('tab-new-symptom').classList.add('active');
+                document.getElementById('section-new-symptom').style.display = 'block';
+            } else {
+                document.getElementById('tab-history-symptom').classList.add('active');
+                document.getElementById('section-history-symptom').style.display = 'block';
+                loadSymptomHistory();
+            }
+        }
+
+        async function loadSymptomHistory() {
+            const listDiv = document.getElementById('symptoms-history-list');
+            listDiv.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> Loading records...</div>';
+            
+            try {
+                const response = await fetch('/api/symptom-records');
+                if(!response.ok) throw new Error('Failed to fetch');
+                const records = await response.json();
+                
+                if(records.length === 0) {
+                    listDiv.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">No symptom records found.</div>';
+                    return;
+                }
+                
+                let html = '';
+                records.forEach(rec => {
+                    const date = new Date(rec.date_recorded).toLocaleString();
+                    const icon = rec.data_type === 'prescription_image' ? '<i class="fas fa-file-prescription"></i> Prescription' : '<i class="fas fa-comment-medical"></i> Symptom';
+                    html += `
+                        <div style="background: #f8fcfb; border: 1px solid #d1fae5; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 8px; display:flex; justify-content:space-between;">
+                                <span>${icon}</span>
+                                <span>${date}</span>
+                            </div>
+                            <div style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Input:</strong> ${rec.raw_input}</div>
+                            <div style="font-size: 0.85rem; color: #444;"><strong>AI Assessment:</strong><br/>${rec.ai_analysis.replace(/\n/g, '<br/>')}</div>
+                        </div>
+                    `;
+                });
+                listDiv.innerHTML = html;
+            } catch (error) {
+                listDiv.innerHTML = '<div style="text-align:center; padding:20px; color:red;">Failed to load records. Ensure you are logged in.</div>';
+            }
+        }
+
+        function closeModalsOnOutsideClick(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeAuthModal();
+                closeUploadModal();
+                closeSymptomsModal();
+            }
+        }
+
+        async function handlePrescriptionSubmit(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('upload-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI is analyzing your prescription...';
+            
+            try {
+                const response = await fetch('/api/analyze/prescription', { method: 'POST' });
+                const data = await response.json();
+                if(response.ok) {
+                    resultDiv.innerHTML = `<strong>Analysis Complete:</strong><br/>${data.analysis.replace(/\n/g, '<br/>')}`;
+                } else {
+                    resultDiv.innerHTML = `<span style="color:red;">Error: ${data.error || 'Failed to analyze'}</span>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<span style="color:red;">Network Error occurred.</span>';
+            }
+        }
+
+        async function handleSymptomsSubmit(e) {
+            e.preventDefault();
+            const text = document.getElementById('symptoms-text').value;
+            const resultDiv = document.getElementById('symptoms-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Doctor AI is analyzing symptoms...';
+
+            try {
+                const response = await fetch('/api/analyze/symptoms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symptoms: text })
+                });
+                const data = await response.json();
+                if(response.ok) {
+                    resultDiv.innerHTML = `<strong>AI Assessment Saved:</strong><br/><br/>${data.analysis.replace(/\n/g, '<br/>')}`;
+                } else {
+                    resultDiv.innerHTML = `<span style="color:red;">Error: ${data.error || 'Failed to analyze'}</span>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<span style="color:red;">Network Error occurred.</span>';
+            }
+        }
+    </script>
+    
+    <!-- Upload Prescription Modal -->
+    <div class="modal-overlay" id="uploadModal" onclick="closeModalsOnOutsideClick(event)">
+        <div class="auth-modal" onclick="event.stopPropagation()">
+            <i class="fas fa-times close-modal" onclick="closeUploadModal()" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:1.2rem; color:#888;"></i>
+            <h2 style="margin-bottom: 20px; font-size:1.2rem; color:var(--text-dark);"><i class="fas fa-file-medical"></i> Upload Prescription</h2>
+            <form onsubmit="handlePrescriptionSubmit(event)">
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <input type="file" id="prescription-file" required style="width: 100%; border: 1px dashed #ccc; padding: 20px; border-radius: 10px;">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Analyze with AI</button>
+            </form>
+            <div id="upload-result" style="margin-top: 15px; font-size: 0.85rem; color: #555; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Symptom Records Modal -->
+    <div class="modal-overlay" id="symptomsModal" onclick="closeModalsOnOutsideClick(event)">
+        <div class="auth-modal" style="width: 500px;" onclick="event.stopPropagation()">
+            <i class="fas fa-times close-modal" onclick="closeSymptomsModal()" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:1.2rem; color:#888;"></i>
+            <h2 style="margin-bottom: 20px; font-size:1.2rem; color:var(--text-dark);"><i class="fas fa-head-side-cough"></i> Symptom Records</h2>
+            
+            <div class="auth-tabs" style="margin-bottom: 20px;">
+                <div class="auth-tab active" id="tab-new-symptom" onclick="switchSymptomTab('new')">New Entry</div>
+                <div class="auth-tab" id="tab-history-symptom" onclick="switchSymptomTab('history')">History</div>
+            </div>
+
+            <div id="section-new-symptom">
+                <form onsubmit="handleSymptomsSubmit(event)">
+                    <div class="input-group" style="margin-bottom: 20px;">
+                        <textarea id="symptoms-text" required rows="4" placeholder="e.g. I have a sharp headache and slight fever since yesterday..." style="width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 10px; resize: vertical; outline: none;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Get AI Analysis</button>
+                </form>
+                <div id="symptoms-result" style="margin-top: 15px; font-size: 0.85rem; color: #555; display: none; background: #f8fcfb; padding: 15px; border-radius: 10px; border: 1px solid #d1fae5; max-height: 200px; overflow-y: auto;"></div>
+            </div>
+            
+            <div id="section-history-symptom" style="display: none; max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                <div id="symptoms-history-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
         </div>
     </div>
 

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NirogX - Doc Assist</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .full-chat-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 20px 40px;
+            height: calc(100vh - 80px); /* Adjust for navbar */
+        }
+        .full-chat-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+        .full-chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .full-chat-header h2 {
+            margin: 0;
+            color: var(--mint-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+        .full-chat-header .badge {
+            background: var(--bg-gradient);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--mint-dark);
+            font-weight: 600;
+        }
+        .full-chat-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #f9f9f9;
+        }
+        .full-message {
+            max-width: 70%;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            white-space: pre-wrap; /* For better formatting of AI responses */
+        }
+        .full-bot-message {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            color: #333;
+        }
+        .full-user-message {
+            background: var(--mint-dark);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .full-input-area {
+            padding: 20px 30px;
+            background: white;
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #eee;
+            align-items: center;
+        }
+        .full-input-area input {
+            flex: 1;
+            padding: 15px 25px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .full-input-area input:focus {
+            border-color: var(--mint-dark);
+        }
+        .full-input-area button {
+            background: var(--mint-dark);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        .full-input-area button:hover {
+            transform: scale(1.05);
+        }
+        
+        .bot-msg-formatted strong {
+            color: var(--mint-dark);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href='/'">
+            <i class="fas fa-heartbeat"></i> NirogX
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/health-data">Health Data</a></li>
+            <li><a href="#">Insight</a></li>
+            <li class="active"><a href="/doc-assist">Doc Assist</a></li>
+            <li><a href="#">Profile</a></li>
+        </ul>
+        <div class="user-profile">
+            <img src="https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff" alt="User">
+        </div>
+    </nav>
+
+    <!-- Main Chat Interface -->
+    <div class="full-chat-container">
+        <div class="full-chat-card">
+            <div class="full-chat-header">
+                <h2><i class="fas fa-robot"></i> Doc Assist AI</h2>
+                <span class="badge"><i class="fas fa-bolt"></i> Gemini 2.5 Flash</span>
+            </div>
+            
+            <div id="full-chat-box" class="full-chat-area">
+                <div class="full-message full-bot-message">
+                    Hi! I am the NirogX AI Doctor powered by Gemini. How can I help you regarding your health today?
+                </div>
+            </div>
+            
+            <div class="full-input-area">
+                <input type="text" id="full-user-input" placeholder="Describe your symptoms or ask a health question...">
+                <button onclick="sendFullMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- For marked.js to render markdown if we want to add later, right now simple format -->
+    <script>
+        const fullChatBox = document.getElementById('full-chat-box');
+        const fullUserInput = document.getElementById('full-user-input');
+
+        function formatBotMessage(text) {
+            // Very basic bold markdown formatting support since Gemini returns bold text
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            return text;
+        }
+
+        function appendFullMessage(message, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('full-message');
+            messageDiv.classList.add(isUser ? 'full-user-message' : 'full-bot-message');
+            
+            if (isUser) {
+                messageDiv.textContent = message;
+            } else {
+                messageDiv.innerHTML = formatBotMessage(message);
+                messageDiv.classList.add('bot-msg-formatted');
+            }
+            
+            fullChatBox.appendChild(messageDiv);
+            fullChatBox.scrollTop = fullChatBox.scrollHeight;
+        }
+
+        async function sendFullMessage() {
+            const message = fullUserInput.value.trim();
+            if (!message) return;
+
+            appendFullMessage(message, true);
+            fullUserInput.value = '';
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                appendFullMessage(data.response, false);
+
+            } catch (error) {
+                console.error('Error:', error);
+                appendFullMessage("Sorry, something went wrong. Please try again.", false);
+            }
+        }
+
+        fullUserInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendFullMessage();
+            }
+        });
+    </script>
+</body>
+
+</html>
